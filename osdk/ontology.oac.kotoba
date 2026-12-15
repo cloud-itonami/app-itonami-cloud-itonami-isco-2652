@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-2652
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.musicpracticeisco2652.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-2652")
+  (:iri-base "https://itonami.cloud/ns/music-practice-isco-2652#")
+
+  (class :music-practice-isco-2652/CatalogTrack
+    (:extends [:kotoba/Resource])
+    (:implements [:music-practice-isco-2652/DomainGovernedArtifact])
+    (:primary-key :music-practice-isco-2652/entityId)
+    (:required [:music-practice-isco-2652/entityId :music-practice-isco-2652/trackTitle :music-practice-isco-2652/durationSeconds :music-practice-isco-2652/genre :music-practice-isco-2652/isPubliclyExposed :music-practice-isco-2652/registeredAt])
+    (:invariant "No :high or :safety-critical action may proceed without explicit human sign-off.")
+    (:meaning "Independent governance authority that gates actions without dispatching hardware; enforces :high and :safety-critical approval requirements."))
+
+  (class :music-practice-isco-2652/CommissionRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:music-practice-isco-2652/DomainGovernedArtifact])
+    (:primary-key :music-practice-isco-2652/entityId)
+    (:required [:music-practice-isco-2652/entityId :music-practice-isco-2652/requesterName :music-practice-isco-2652/budgetAmount :music-practice-isco-2652/deadline :music-practice-isco-2652/status])
+    (:invariant "The actor may propose but never unilaterally execute safety-critical actions.")
+    (:meaning "Proposes actions to the Music Governor; represents the musician's intent and creative direction."))
+
+  (class :music-practice-isco-2652/LicenseAgreement
+    (:extends [:kotoba/Resource])
+    (:implements [:music-practice-isco-2652/DomainGovernedArtifact])
+    (:primary-key :music-practice-isco-2652/entityId)
+    (:required [:music-practice-isco-2652/entityId :music-practice-isco-2652/licenseType :music-practice-isco-2652/usageScope :music-practice-isco-2652/requiresHumanSignoff :music-practice-isco-2652/effectiveDate :music-practice-isco-2652/expiryDate])
+    (:invariant "Advice is informational only and never overrides governor decisions.")
+    (:meaning "Provides contextual guidance and policy interpretation to the actor and governor."))
+
+  (class :music-practice-isco-2652/StudioSession
+    (:extends [:kotoba/Resource])
+    (:implements [:music-practice-isco-2652/DomainGovernedArtifact])
+    (:primary-key :music-practice-isco-2652/entityId)
+    (:required [:music-practice-isco-2652/entityId :music-practice-isco-2652/sessionDate :music-practice-isco-2652/robotOperatorId :music-practice-isco-2652/equipmentSetup :music-practice-isco-2652/captureQuality :music-practice-isco-2652/isSafetyCritical])
+    (:invariant "All state transitions must be recorded in the audit ledger.")
+    (:meaning "Persistent state management for catalog, licensing, and session records."))
+
+  (class :music-practice-isco-2652/ComposerWork
+    (:extends [:kotoba/Resource])
+    (:implements [:music-practice-isco-2652/DomainGovernedArtifact])
+    (:primary-key :music-practice-isco-2652/entityId)
+    (:required [:music-practice-isco-2652/entityId :music-practice-isco-2652/workTitle :music-practice-isco-2652/creationPath :music-practice-isco-2652/notationFormat :music-practice-isco-2652/sequencerVersion :music-practice-isco-2652/completedAt])
+    (:invariant "Commissions below minimum budget or with conflicting deadlines are automatically declined.")
+    (:meaning "Evaluates whether a commission request meets practice criteria before acceptance."))
+
+  (class :music-practice-isco-2652/GovernanceGate
+    (:extends [:kotoba/Resource])
+    (:implements [:music-practice-isco-2652/DomainGovernedArtifact])
+    (:primary-key :music-practice-isco-2652/entityId)
+    (:required [:music-practice-isco-2652/entityId :music-practice-isco-2652/gatePolicy :music-practice-isco-2652/gateLevel :music-practice-isco-2652/requiresHumanApproval :music-practice-isco-2652/lastEvaluatedAt :music-practice-isco-2652/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A gate controlled by the Music Governor that approves or blocks actions."))
+
+  (relation :music-practice-isco-2652/trackHasLicense
+    (:from :music-practice-isco-2652/CatalogTrack)
+    (:to :music-practice-isco-2652/LicenseAgreement)
+    (:foreign-key :music-practice-isco-2652/entityId))
+
+  (relation :music-practice-isco-2652/commissionProducesTrack
+    (:from :music-practice-isco-2652/CommissionRequest)
+    (:to :music-practice-isco-2652/CatalogTrack)
+    (:foreign-key :music-practice-isco-2652/entityId))
+
+  (relation :music-practice-isco-2652/sessionCapturesTrack
+    (:from :music-practice-isco-2652/StudioSession)
+    (:to :music-practice-isco-2652/CatalogTrack)
+    (:foreign-key :music-practice-isco-2652/entityId))
+
+  (relation :music-practice-isco-2652/composerWorkBecomesTrack
+    (:from :music-practice-isco-2652/ComposerWork)
+    (:to :music-practice-isco-2652/CatalogTrack)
+    (:foreign-key :music-practice-isco-2652/entityId))
+
+  (relation :music-practice-isco-2652/gateGovernsLicense
+    (:from :music-practice-isco-2652/GovernanceGate)
+    (:to :music-practice-isco-2652/LicenseAgreement)
+    (:foreign-key :music-practice-isco-2652/entityId))
+
+  (action :music-practice-isco-2652/register-catalog-track
+    (:target :music-practice-isco-2652/CatalogTrack)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new musical work in the musician's catalog with licensing metadata."))
+
+  (action :music-practice-isco-2652/approve-commission-request
+    (:target :music-practice-isco-2652/CommissionRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Accept or decline an incoming commission request."))
+
+  (action :music-practice-isco-2652/issue-license-agreement
+    (:target :music-practice-isco-2652/LicenseAgreement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a licensing agreement for a catalog track, enforcing governor gates."))
+
+  (action :music-practice-isco-2652/capture-studio-session
+    (:target :music-practice-isco-2652/StudioSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new studio session performed by the robotics automation."))
+
+  (action :music-practice-isco-2652/evaluate-governance-gate
+    (:target :music-practice-isco-2652/GovernanceGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the Music Governor policy evaluation against a pending action."))
+
+  (action :music-practice-isco-2652/submit-composer-work
+    (:target :music-practice-isco-2652/ComposerWork)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a completed composition for catalog review and potential registration."))
+
+)
