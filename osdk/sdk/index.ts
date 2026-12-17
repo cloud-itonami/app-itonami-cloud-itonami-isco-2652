@@ -1,23 +1,16 @@
-export {
-  approveCommissionRequest,
-  captureStudioSession,
-  evaluateGovernanceGate,
-  issueLicenseAgreement,
-  registerCatalogTrack,
-  submitComposerWork,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  CatalogTrack,
-  CommissionRequest,
-  ComposerWork,
-  GovernanceGate,
-  LicenseAgreement,
-  StudioSession,
+  RepositoryAnchor,
+  Isco2652ConceptNode,
+  Isco2652CrosswalkEdge,
+  Isco2652Receipt,
+  Isco2652SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
